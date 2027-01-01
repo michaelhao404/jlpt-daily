@@ -50,6 +50,7 @@ def check(n, p, seen):
             if len(g["examples"]) < 3: err.append(f"文法 {g['name']} 例句少於 3 句")
         if p["type"] != "pack":
             R = L["reading"]
+            if not R.get("title"): err.append("閱讀缺標題 reading.title")
             if len(R["text"]) != len(R["zh"]): err.append("閱讀的日文段落數與中譯段落數不同")
             if len(R["notes"]) != len(R["text"]) or any(len(p) < 4 or any(len(x) != 3 for x in p) for p in R["notes"]): err.append("閱讀每段要有至少 4 筆 notes [類別, 詞句, 說明]")
             size, (lo, hi) = len("".join(map(plain, R["text"]))), READ_LEN[p["level"]]
