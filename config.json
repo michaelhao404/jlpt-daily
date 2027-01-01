@@ -1,5 +1,5 @@
 {
-  "start": null,
+  "start": "2027-01-01",
   "buffer": 2,
   "max_per_run": 3
 }
