@@ -6,7 +6,7 @@
 .num{width:2.6em;text-align:center;color:var(--sub);font-variant-numeric:tabular-nums}
 .flash{text-align:center;padding:28px 16px}.flash .w{font-size:2.2rem;font-weight:700;line-height:1.5}
 input{font:inherit;width:100%;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
-</style></head><body><header><div class="in"><b class="grow">每日日文 N4 → N1</b><button class="sm" id="furi">假名</button></div></header>
+</style></head><body><header><div class="in"><b class="grow">每日日文 N4 → N1</b><button class="sm" id="furi">假名</button><button class="sm" id="vol" aria-expanded="false" aria-controls="volbar">音量</button><button class="sm" id="theme"></button></div></header>
 <main id="home"></main><main id="rev" hidden></main>
 <script>/*JS*/
 const M=/*META*/null,W=/*WORDS*/null,SPAN=/*SPAN*/null;
@@ -17,9 +17,9 @@ let msg='',find='';const open={};
 const row=m=>`<a class="les" href="${url(m[0])}"><span class="num">${m[0]}</span><span><b lang="ja">${esc(m[3])}</b><br><span class="sub" lang="ja">${m[1]}　${m[4].map(esc).join('、')}</span></span><span class="sub">${S.done[m[0]]?S.done[m[0]][0]+'/'+S.done[m[0]][1]:'未完成'}</span></a>`;
 const norm=s=>s.normalize('NFKC').toLowerCase().replace(/~/g,'〜').trim();
 // 純數字（或「第 5 天」）找那一天，其他文字找標題與文法
-function list(){const box=$('#list'),k=norm(find),day=k.match(/^第?\s*(\d+)\s*天?$/),all=[...M].reverse();
+function list(){const box=$('#list'),k=norm(find),day=k.match(/^第?\s*(\d+)\s*天?$/),all=M;
  if(k){const hit=all.filter(m=>day?m[0]===+day[1]:norm(m[3]+' '+m[4].join(' ')).includes(k));box.innerHTML=hit.length?hit.map(row).join(''):'<p class="sub">找不到符合的課程</p>';return}
- const cur=(M.find(m=>!S.done[m[0]])||all[0])?.[1];
+ const cur=(M.find(m=>!S.done[m[0]])||M[M.length-1])?.[1];
  box.innerHTML=Object.keys(SPAN).map(l=>{const ms=all.filter(m=>m[1]===l);return ms.length?`<details class="grp" data-l="${l}" ${open[l]??l===cur?'open':''}><summary><b>${l}</b> <span class="sub">${ms.length} 課</span></summary>${ms.map(row).join('')}</details>`:''}).join('');
  $$('.grp').forEach(g=>g.querySelector('summary').onclick=()=>{open[g.dataset.l]=!g.open})}
 function home(){$('#rev').hidden=true;$('#home').hidden=false;const nx=M.find(m=>!S.done[m[0]]),d=due().length,wr={};for(const[k,v]of Object.entries(S.wrong))if(v[0]){const a=k.split('.')[0];wr[a]=(wr[a]||0)+1}

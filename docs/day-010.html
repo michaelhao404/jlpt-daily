@@ -1,17 +1,19 @@
 <!DOCTYPE html><html lang="zh-Hant-TW"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>第10天 部長の出張｜JLPT 每日日文</title><style>:root{--bg:#f3f6f8;--card:#fff;--ink:#17242f;--sub:#5a6b78;--line:#d9e1e7;--ai:#1f4e79;--ai2:#e4edf5;--shu:#c8402b;--ok:#1d7a55;--okb:#e2f3ec;--ngb:#fbe9e6}
-@media(prefers-color-scheme:dark){:root{--bg:#10181f;--card:#18232c;--ink:#e6edf2;--sub:#9db0be;--line:#2b3a46;--ai:#8dbfe9;--ai2:#1f3345;--shu:#ff8a73;--ok:#6fd1a6;--okb:#173529;--ngb:#3d211d}}
+:root{color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#10181f;--card:#18232c;--ink:#e6edf2;--sub:#9db0be;--line:#2b3a46;--ai:#8dbfe9;--ai2:#1f3345;--shu:#ff8a73;--ok:#6fd1a6;--okb:#173529;--ngb:#3d211d}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#10181f;--card:#18232c;--ink:#e6edf2;--sub:#9db0be;--line:#2b3a46;--ai:#8dbfe9;--ai2:#1f3345;--shu:#ff8a73;--ok:#6fd1a6;--okb:#173529;--ngb:#3d211d}
 *{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;padding-bottom:env(safe-area-inset-bottom)}
 :lang(ja){font-family:"Hiragino Sans","Noto Sans JP","Noto Sans CJK JP","Yu Gothic UI","Meiryo",sans-serif}
 main,header .in{max-width:720px;margin:auto;padding:16px}
 header{background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
-header .in{padding:10px 16px;display:flex;gap:10px;align-items:center}
+header .in{padding:10px 16px;display:flex;gap:8px;align-items:center}
 h1{font-size:1.5rem;line-height:1.5;margin:.2em 0}h2{font-size:1.15rem;margin:1.6em 0 .6em}
 a{color:var(--ai)}button,.btn{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:9px 14px;min-height:44px;cursor:pointer;text-decoration:none;display:inline-block}
 button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--ai);outline-offset:2px}
 .pri{background:var(--ai);border-color:var(--ai);color:var(--bg);font-weight:700}
-.sm{padding:4px 10px;min-height:36px;font-size:.88rem}.grow{flex:1}
+.sm{padding:4px 10px;min-height:36px;font-size:.88rem;white-space:nowrap}.grow{flex:1}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin:12px 0}
 .sub{color:var(--sub);font-size:.9rem}.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 rt{font-size:.55em;color:var(--sub);user-select:none}.nofuri rt{display:none}
@@ -23,6 +25,8 @@ rt{font-size:.55em;color:var(--sub);user-select:none}.nofuri rt{display:none}
 #toast{position:fixed;left:16px;right:16px;bottom:20px;max-width:480px;margin:auto;background:var(--ink);color:var(--bg);padding:12px 16px;border-radius:12px;z-index:9}
 .line{display:flex;gap:10px;align-items:flex-start}.line>div{flex:1;min-width:0}
 mark{background:none;color:var(--shu);font-weight:700}mark rt{font-weight:400}
+#volbar{display:flex;gap:12px;align-items:center;max-width:720px;margin:auto;padding:0 16px 10px}#volbar input{flex:1;min-width:0;min-height:36px;accent-color:var(--ai)}#volbar output{min-width:3.2em;text-align:right;font-variant-numeric:tabular-nums}
+#hd{white-space:nowrap}@media(max-width:400px){header .in{gap:5px;padding-left:10px;padding-right:10px}header .sm{padding:4px 8px}}
 
 nav{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:14px 0}nav button{padding:6px 2px;line-height:1.35}nav button small{display:block;color:var(--sub);font-size:.75rem}
 nav [aria-selected=true]{background:var(--ai2);border-color:var(--ai);color:var(--ai);font-weight:700}
@@ -50,7 +54,7 @@ nav [aria-selected=true]{background:var(--ai2);border-color:var(--ai);color:var(
 u{text-decoration-color:var(--shu);text-decoration-thickness:2px;text-underline-offset:5px}
 details summary{cursor:pointer;color:var(--ai);padding:8px 0}.score{font-size:2.4rem;font-weight:800;line-height:1.2}
 </style></head><body>
-<header><div class="in"><a class="btn sm" href="index.html">← 目錄</a><span class="grow sub" id="hd"></span><button class="sm" id="furi">假名</button><button class="sm" id="rate"></button></div></header>
+<header><div class="in"><a class="btn sm" href="index.html">← 目錄</a><span class="grow sub" id="hd"></span><button class="sm" id="furi">假名</button><button class="sm" id="rate"></button><button class="sm" id="vol" aria-expanded="false" aria-controls="volbar">音量</button><button class="sm" id="theme"></button></div></header>
 <main><span class="tag" id="lv"></span><h1 lang="ja" id="ti"></h1>
 <nav role="tablist" id="nav"></nav><section id="pane"></section></main>
 <script>window.AUD={"f会議":"8df2d9f4f213","f残業":"38782a36adab","f出張":"b7aa68869b9c","f給料":"e6dda48c7b35","f部長":"62bf863da2f3","f受付":"dab8984cea8b","f事務所":"ab1a749cc4a6","f連絡":"80a899c92419","f都合":"decc91423821","f休憩":"d016c51e415a","f辞める":"e37b980626a9","f届ける":"24fe5af75153","f午後の会議に出席します。":"a8a0ba502df8","fきのうは九時まで残業しました。":"7796c484b051","f来週、大阪へ出張します。":"000de7cda4ea","f給料は毎月二十五日にもらいます。":"be701471c997","f部長は今、会議中です。":"f847ec05271c","f受付で名前を書いてください。":"e0bac704859f","f事務所は二階にあります。":"e963026a2dc4","fあとでメールで連絡します。":"58bd3fa1f608","fあしたは都合が悪いです。":"83b41bd175f7","f十分休憩しましょう。":"a8321b146c8f","f兄は来月会社を辞めるつもりです。":"212e25535fd1","fこの書類を事務所に届けます。":"65947004d938","f朝七時に出発しましたから、もう空港に着いたはずです。":"aaaa87a1db8c","f林さんは毎日残業していますから、忙しいはずです。":"73678a2c02b0","f受付の人は一時まで休憩のはずです。":"07133c638b5a","fあのまじめな田中さんが会議を忘れるはずがありません。":"39ecca1e4f89","f部長はたぶん事務所にいるでしょう。":"5da2e19e9a70","f今月は残業が多かったから、給料も多いだろう。":"64d1e76f65d3","f一人で会議の準備をするのは大変でしょう。":"6e4b6e1b8c29","fあなたも来週出張するでしょう？":"dba61b70f6ad","fうちの部長は福岡へ出張しています。きのうの朝、空港を出発しました。夜は旅館に泊まったはずです。":"f2d8a4d88359","fきょうは大切な会議で発表をする予定です。資料は私が準備して、先週渡しておきました。ですから、部長が持っていないはずはありません。":"452193b12872","fところが、さっき部長から連絡がありました。資料を旅館に忘れてしまったそうです。私はすぐ旅館に電話しました。旅館の人は「十時ごろ届けます」と言いました。会議は十一時からですから、間に合うでしょう。":"5c9656508644","m部長はもう帰った？":"69921b170b2e","fまだのはずだよ。かばんがあるから。":"df07b5f2b070","mじゃあ、会議室かな。":"878d8cc806b0","f会議は三時に終わったから、会議室にはいないはずだよ。":"5e38008d289c","mじゃあ、どこだろう。":"2e019ad4e73e","fたぶん休憩室でしょう。いつもこの時間にコーヒーを飲んでいるから。":"9cfdc7b01087","mああ、そうだね。":"f1f0b7363cbf","fあしたの会議、部長も出席するでしょうか。":"22b7474a7f1d"};/*SRC*/</script><script>const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
@@ -83,15 +87,33 @@ const setBtn=b=>{if(btn)btn.classList.remove('on');btn=b;if(b)b.classList.add('o
 function stop(){queue=[];player.pause();if('speechSynthesis'in window)speechSynthesis.cancel();setBtn(null)}
 function toast(m){let t=$('#toast');if(!t){t=document.createElement('div');t.id='toast';t.setAttribute('role','status');document.body.append(t)}t.textContent=m;t.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>t.hidden=true,3500)}
 function next(){const l=queue.shift();if(!l){setBtn(null);return}const t=plain(l.t),h=l.h||AUD[(l.s==='男'?'m':'f')+t];
- if(h){player.src=(window.AUDSRC&&AUDSRC[h])||`audio/${h}.mp3`;player.defaultPlaybackRate=rate;player.playbackRate=rate;player.onended=next;player.onerror=()=>device(t);player.play().catch(()=>{});}else device(t)}
+ if(h){player.src=(window.AUDSRC&&AUDSRC[h])||`audio/${h}.mp3`;player.defaultPlaybackRate=rate;player.playbackRate=rate;applyVol();player.onended=next;player.onerror=()=>device(t);player.play().catch(()=>{});}else device(t)}
 function device(t){const v='speechSynthesis'in window&&speechSynthesis.getVoices().find(v=>/^ja/i.test(v.lang));
  if(!v){stop();toast('這一句的日文音檔還沒做好，重新執行 publish.py 就會補上');return}
- const u=new SpeechSynthesisUtterance(t);u.lang='ja-JP';u.voice=v;u.rate=rate;u.onend=next;speechSynthesis.speak(u)}
+ const u=new SpeechSynthesisUtterance(t);u.lang='ja-JP';u.voice=v;u.rate=rate;u.volume=vol;u.onend=next;speechSynthesis.speak(u)}
 function say(lines,b){const same=b&&b===btn;stop();if(same)return;queue=[...lines];setBtn(b);next()}
 if('speechSynthesis'in window)speechSynthesis.getVoices();
 document.addEventListener('click',e=>{const b=e.target.closest('[data-say]');if(b)say(JSON.parse(b.dataset.say),b)});
+// 音量。iPhone／iPad 不讓網頁改 player.volume，改用 Web Audio 的增益節點
+let vol=store.get('jlpt-vol',1),gain=null,ctx=null;
+const fixedVol=(()=>{const a=new Audio();a.volume=.5;return a.volume!==.5})();
+function applyVol(){if(!fixedVol){player.volume=vol;return}
+ const C=window.AudioContext||window.webkitAudioContext;if(!C||!gain&&vol===1)return;
+ if(!gain){ctx=new C();gain=ctx.createGain();ctx.createMediaElementSource(player).connect(gain).connect(ctx.destination)}
+ gain.gain.value=vol;if(ctx.state!=='running')ctx.resume()}
+function volume(b){const bar=document.createElement('div');bar.id='volbar';bar.hidden=true;
+ bar.innerHTML='<input type="range" min="0" max="100" step="5" aria-label="語音音量"><output></output>';$('header').append(bar);
+ const r=$('input',bar),o=$('output',bar),show=()=>o.textContent=Math.round(vol*100)+'%';r.value=vol*100;show();
+ b.onclick=()=>{bar.hidden=!bar.hidden;b.setAttribute('aria-expanded',!bar.hidden)};
+ r.oninput=()=>{vol=r.value/100;store.set('jlpt-vol',vol);applyVol();show()}}
+// 日間／夜間：按過之後記住選擇，沒按過就跟著系統
+const sysDark=matchMedia('(prefers-color-scheme:dark)'),isDark=()=>(store.get('jlpt-theme','')||(sysDark.matches?'dark':'light'))==='dark';
+function theme(){const t=store.get('jlpt-theme',''),b=$('#theme');if(t)document.documentElement.dataset.theme=t;
+ if(b){b.textContent=isDark()?'☀️':'🌙';b.setAttribute('aria-label',isDark()?'切換成日間模式':'切換成夜間模式')}}
+theme();sysDark.addEventListener?.('change',theme);
 const furi=()=>document.body.classList.toggle('nofuri',!store.get('jlpt-furi',true));
-document.addEventListener('DOMContentLoaded',()=>{furi();const b=$('#furi');if(b)b.onclick=()=>{store.set('jlpt-furi',!store.get('jlpt-furi',true));furi()}});
+document.addEventListener('DOMContentLoaded',()=>{furi();const b=$('#furi');if(b)b.onclick=()=>{store.set('jlpt-furi',!store.get('jlpt-furi',true));furi()};
+ const v=$('#vol');if(v)volume(v);const t=$('#theme');if(t){theme();t.onclick=()=>{store.set('jlpt-theme',isDark()?'light':'dark');theme()}}});
 const ICON='<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
 const sayBtn=(t,h,label='')=>`<button class="spk" data-say="${esc(JSON.stringify((Array.isArray(t)?t:[t]).map(x=>({t:plain(x),h}))))}" aria-label="播放日文發音">${ICON}${label}</button>`;
 
