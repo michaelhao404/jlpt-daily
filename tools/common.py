@@ -53,6 +53,7 @@ def plan():
                 n += 1
                 if n % 7 == 0: add(lv, "review", "本週總複習")
                 else: lesson()
+            add(lv, "review", lv + " 總複習")   # 級別結業總複習
     return days
 
 def path(n): return LESSONS / f"day-{n:03d}.json"
