@@ -1,5 +1,5 @@
 """檢查課程 → 產生 HTML → git commit/push。檢查沒過就不會發布。用 --no-push 只在本機產生。"""
-import json, re, subprocess, sys
+import itertools, json, re, subprocess, sys
 from collections import Counter
 from common import *
 import audio
@@ -69,6 +69,13 @@ def check(n, p, seen):
             if not q.get("ex"): err.append(f"第 {i} 題缺解析 ex")
             if q["type"] in ("讀音", "漢字") and "[[" not in q["q"]: err.append(f"第 {i} 題要用 [[ ]] 標出考的詞")
             if q["type"] == "排序" and "★" not in q["q"]: err.append(f"第 {i} 題排序題要有 ★")
+            if q["type"] == "排序" and "★" in q["q"] and q.get("full"):
+                slot = re.findall("＿+|★", q["q"]).index("★")
+                hit = re.search(r"\[\[(.*?)\]\]", plain(q["full"].replace("[[", "〔〔").replace("]]", "〕〕")).replace("〔〔", "[[").replace("〕〕", "]]"))
+                body = plain(q["full"].replace("[[", "").replace("]]", ""))
+                orders = [o for o in itertools.permutations(range(4)) if "".join(plain(q["opts"][k]) for k in o) in body]
+                if not orders or not any(o[slot] == q["a"] for o in orders) or not hit or hit[1] != plain(q["opts"][q["a"]]):
+                    err.append(f"第 {i} 題排序：a、full 的 [[ ]] 與 ★ 的位置對不起來")
             if not q.get("zh"): err.append(f"第 {i} 題缺中文翻譯 zh")
             if len(q.get("more") or []) < 2 or any(len(x) != 3 for x in q["more"]): err.append(f"第 {i} 題的 more 要至少 2 筆 [類別, 詞句, 說明]")
             if q["type"] in ("語彙", "近義", "用法", "讀解", "情報檢索", "聽解", "即時應答") and not q.get("optzh") or q.get("optzh") and len(q["optzh"]) != m: err.append(f"第 {i} 題要有 {m} 個選項的中譯 optzh，順序與 opts 相同")
