@@ -32,6 +32,9 @@ def plan():
             theme = syl["themes"][(n - 1) % len(syl["themes"])]
             if n % 7 == 0: days.append(dict(day=n, level=lv, type="review", grammar=[], theme="本週總複習"))
             else: days.append(dict(day=n, level=lv, type="lesson", grammar=chunks.pop(0), theme=theme))
+        if lv == "N4":   # N4 結業總複習
+            n += 1
+            days.append(dict(day=n, level=lv, type="review", grammar=[], theme="N4 總複習"))
     return days
 
 def path(n): return LESSONS / f"day-{n:03d}.json"
@@ -52,7 +55,7 @@ def conjugate(v):
     if not c: return []
     def mk(cut, pairs, cw=None): return [[k, w[:len(w) - cut] + x, r[:len(r) - cut] + x] for k, x in pairs]
     if c == "い":
-        if r.endswith("いい"): w, r = w[:-2] + "よい", r[:-2] + "よい"
+        if r.endswith("いい") and w.endswith(("いい", "良い")) and not w.endswith("かわいい"): w, r = w[:-2] + "よい", r[:-2] + "よい"
         return mk(1, [("否定", "くない"), ("過去", "かった"), ("て形", "くて"), ("副詞", "く"), ("假定", "ければ"), ("名詞化", "さ")])
     if c == "な":
         return mk(0, [("接名詞", "な"), ("副詞", "に"), ("否定", "じゃない"), ("過去", "だった"), ("中止", "で"), ("假定", "なら")])
