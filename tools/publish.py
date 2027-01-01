@@ -11,7 +11,8 @@ def zh_fields(L):
     for g in L["grammar"]:
         yield g["meaning"]; yield from g["use"]; yield g.get("note", ""); yield from (x["why"] for x in g["wrong"])
         for e in g["examples"]: yield e["zh"]
-    yield from L["reading"]["zh"]; yield from (x[2] for p in L["reading"]["notes"] for x in p)
+    if "reading" in L: yield from L["reading"]["zh"]; yield from (x[2] for p in L["reading"]["notes"] for x in p)
+    for k in ("cloze", "info"): yield from L.get(k, {}).get("zh", [])
     for q in L["quiz"]:
         yield q["ex"]; yield q["zh"]; yield from q.get("optzh") or []; yield from (x[2] for x in q["more"]); yield from (a["zh"] for a in q.get("audio") or [])
 
@@ -23,7 +24,7 @@ def check(n, p, seen):
         for k in ("day", "level", "type"):
             if L[k] != p[k]: err.append(f"{k} 應為 {p[k]}，現在是 {L[k]}")
         if not L["title"]: err.append("缺 title")
-        want = VOCAB[p["level"]] if p["type"] == "lesson" else 0
+        want = {"lesson": VOCAB[p["level"]], "pack": PACK_VOCAB, "review": 0}[p["type"]]
         if len(L["vocab"]) != want: err.append(f"單字應有 {want} 個，現在 {len(L['vocab'])} 個")
         for v in L["vocab"]:
             for k in ("w", "r", "pos", "zh", "ex", "exzh"):
@@ -39,6 +40,7 @@ def check(n, p, seen):
             seen.setdefault(v["w"], n)
         names = [g["name"] for g in L["grammar"]]
         if p["type"] == "lesson" and names != p["grammar"]: err.append(f"文法應為 {p['grammar']}，現在是 {names}")
+        if p["type"] == "pack" and (names or "reading" in L): err.append("單字包的 grammar 要是空陣列，且不要有 reading")
         if p["type"] == "review" and not 2 <= len(names) <= 4: err.append("複習日的文法比較要 2～4 則")
         for g in L["grammar"]:
             for k in ("meaning", "form", "use", "wrong"):
@@ -46,26 +48,32 @@ def check(n, p, seen):
             if any(len(x) != 3 for x in g["form"]): err.append(f"文法 {g['name']} 的 form 每列要有 [類別, 接續, 例子]")
             if any("[[" not in e["ja"] for e in g["examples"]): err.append(f"文法 {g['name']} 的例句要用 [[ ]] 標出文法部分")
             if len(g["examples"]) < 3: err.append(f"文法 {g['name']} 例句少於 3 句")
-        R = L["reading"]
-        if len(R["text"]) != len(R["zh"]): err.append("閱讀的日文段落數與中譯段落數不同")
-        if len(R["notes"]) != len(R["text"]) or any(len(p) < 4 or any(len(x) != 3 for x in p) for p in R["notes"]): err.append("閱讀每段要有至少 4 筆 notes [類別, 詞句, 說明]")
-        size, (lo, hi) = len("".join(map(plain, R["text"]))), READ_LEN[p["level"]]
-        if not lo <= size <= hi: err.append(f"閱讀長度 {size} 字，應為 {lo}～{hi}")
-        need = QUIZ if p["type"] == "lesson" else QUIZ_REVIEW
+        if p["type"] != "pack":
+            R = L["reading"]
+            if len(R["text"]) != len(R["zh"]): err.append("閱讀的日文段落數與中譯段落數不同")
+            if len(R["notes"]) != len(R["text"]) or any(len(p) < 4 or any(len(x) != 3 for x in p) for p in R["notes"]): err.append("閱讀每段要有至少 4 筆 notes [類別, 詞句, 說明]")
+            size, (lo, hi) = len("".join(map(plain, R["text"]))), READ_LEN[p["level"]]
+            if not lo <= size <= hi: err.append(f"閱讀長度 {size} 字，應為 {lo}～{hi}")
+        need = {"lesson": QUIZ, "pack": QUIZ_PACK, "review": QUIZ_REVIEW}[p["type"]]
         got = Counter(q["type"] for q in L["quiz"])
         if got != Counter(need): err.append(f"題型數量應為 {need}，現在是 {dict(got)}")
+        for t, k in (("克漏字", "cloze"), ("情報檢索", "info")):
+            if t in got:
+                x = L.get(k) or {}
+                if not (x.get("title") and x.get("text") and x.get("zh")): err.append(f"有{t}題就要有 {k}：{{title, text:[...], zh:[...]}}")
         for i, q in enumerate(L["quiz"], 1):
-            if len(q["opts"]) != 4 or len({plain(o) for o in q["opts"]}) != 4: err.append(f"第 {i} 題要有 4 個不同選項")
-            if type(q["a"]) is not int or not 0 <= q["a"] <= 3: err.append(f"第 {i} 題 a 要是 0～3")
+            m = 3 if q["type"] == "即時應答" else 4
+            if len(q["opts"]) != m or len({plain(o) for o in q["opts"]}) != m: err.append(f"第 {i} 題要有 {m} 個不同選項")
+            if type(q["a"]) is not int or not 0 <= q["a"] < m: err.append(f"第 {i} 題 a 要是 0～{m - 1}")
             if not q.get("ex"): err.append(f"第 {i} 題缺解析 ex")
             if q["type"] in ("讀音", "漢字") and "[[" not in q["q"]: err.append(f"第 {i} 題要用 [[ ]] 標出考的詞")
             if q["type"] == "排序" and "★" not in q["q"]: err.append(f"第 {i} 題排序題要有 ★")
             if not q.get("zh"): err.append(f"第 {i} 題缺中文翻譯 zh")
             if len(q.get("more") or []) < 2 or any(len(x) != 3 for x in q["more"]): err.append(f"第 {i} 題的 more 要至少 2 筆 [類別, 詞句, 說明]")
-            if q["type"] in ("語彙", "讀解", "聽解") and not q.get("optzh") or q.get("optzh") and len(q["optzh"]) != 4: err.append(f"第 {i} 題要有 4 個選項的中譯 optzh，順序與 opts 相同")
+            if q["type"] in ("語彙", "近義", "用法", "讀解", "情報檢索", "聽解", "即時應答") and not q.get("optzh") or q.get("optzh") and len(q["optzh"]) != m: err.append(f"第 {i} 題要有 {m} 個選項的中譯 optzh，順序與 opts 相同")
             if q["type"] == "排序" and not q.get("full"): err.append(f"第 {i} 題排序題要有完整句子 full")
             if any(not a.get("zh") for a in q.get("audio") or []): err.append(f"第 {i} 題 audio 每句要有中譯 zh")
-            if q["type"] == "聽解" and not all(a.get("s") and a.get("t") for a in q.get("audio") or [{}]): err.append(f"第 {i} 題聽解要有 audio")
+            if q["type"] in ("聽解", "即時應答") and not all(a.get("s") and a.get("t") for a in q.get("audio") or [{}]): err.append(f"第 {i} 題要有 audio")
         raw = json.dumps(L, ensure_ascii=False)
         for b, r in RUBY.findall(raw):
             if not re.search(r"[\u4e00-\u9fff々]", b) or re.search(r"[\u4e00-\u9fff]", r): err.append(f"假名標注有誤：{{{b}|{r}}}")
@@ -97,6 +105,7 @@ def main():
     lesson, index, last = T("lesson.html"), T("index.html"), max((L["day"] for L in good), default=0)
     missing = audio.build(good, DOCS / "audio")
     for L in good:
+        L["quiz"].sort(key=lambda q: TYPES.index(q["type"]))
         for v in L["vocab"]: v["forms"] = conjugate(v)
         aud = {k + t: h for k, t, h in audio.clips(L) if (DOCS / "audio" / f"{h}.mp3").exists()}
         html = embed(lesson, LESSON=L, LAST=last, AUD=aud).replace("<title>", f"<title>第{L['day']}天 {plain(L['title'])}｜", 1)

@@ -29,13 +29,17 @@ if p["type"] == "lesson":
     for gap in (1, 3, 7, 14, 30):
         if n - gap in prev and prev[n - gap]["vocab"]:
             print(f"  第{n-gap}天：" + "、".join(v["w"] for v in prev[n - gap]["vocab"][:6]))
+elif p["type"] == "pack":
+    print("單字包：" + p["theme"])
+    print(f"單字剛好 {PACK_VOCAB} 個；grammar 給空陣列，不要 reading")
+    print("測驗題數：" + json.dumps(QUIZ_PACK, ensure_ascii=False))
 else:
     print("複習日：vocab 給空陣列；grammar 寫 2～4 則「易混淆文法比較」，name 自訂。測驗只考下面範圍。")
     print("測驗題數：" + json.dumps(QUIZ_REVIEW, ensure_ascii=False))
-    for d in range(max(1, n - 6), n):
+    for d in range(max([0] + [x["day"] for x in days[:n - 1] if x["type"] == "review"]) + 1, n):
         if d in prev:
             print(f"  第{d}天 文法：" + "、".join(g["name"] for g in prev[d]["grammar"]))
             print("        單字：" + "、".join(f"{v['w']}（{v['r']}）" for v in prev[d]["vocab"]))
 lo, hi = READ_LEN[lv]
-print(f"閱讀長度：{lo}～{hi} 個日文字（不含假名標注）")
+if p["type"] != "pack": print(f"閱讀長度：{lo}～{hi} 個日文字（不含假名標注）")
 print("已教過、不可再列為新單字：" + "、".join(v["w"] for d in prev for v in prev[d]["vocab"]))

@@ -14,7 +14,8 @@ const url=d=>`day-${String(d).padStart(3,'0')}.html`;
 const due=()=>Object.keys(S.srs).filter(k=>S.srs[k][1]<=today()&&W[k.split('.')[0]]?.[k.split('.')[1]]);
 function streak(){const ds=new Set(Object.values(S.done).map(v=>Math.floor((v[2]-new Date().getTimezoneOffset()*6e4)/864e5)));let t=today(),n=0;if(!ds.has(t))t--;while(ds.has(t)){n++;t--}return n}
 let msg='',find='';const open={};
-const row=m=>`<a class="les" href="${url(m[0])}"><span class="num">${m[0]}</span><span><b lang="ja">${esc(m[3])}</b><br><span class="sub" lang="ja">${m[1]}　${m[4].map(esc).join('、')}</span></span><span class="sub">${S.done[m[0]]?S.done[m[0]][0]+'/'+S.done[m[0]][1]:'未完成'}</span></a>`;
+const sum=m=>m[2]==='pack'?'單字包':m[4].map(esc).join('、');
+const row=m=>`<a class="les" href="${url(m[0])}"><span class="num">${m[0]}</span><span><b lang="ja">${esc(m[3])}</b><br><span class="sub" lang="ja">${m[1]}　${sum(m)}</span></span><span class="sub">${S.done[m[0]]?S.done[m[0]][0]+'/'+S.done[m[0]][1]:'未完成'}</span></a>`;
 const norm=s=>s.normalize('NFKC').toLowerCase().replace(/~/g,'〜').trim();
 // 純數字（或「第 5 天」）找那一天，其他文字找標題與文法
 function list(){const box=$('#list'),k=norm(find),day=k.match(/^第?\s*(\d+)\s*天?$/),all=M;
@@ -24,7 +25,7 @@ function list(){const box=$('#list'),k=norm(find),day=k.match(/^第?\s*(\d+)\s*�
  $$('.grp').forEach(g=>g.querySelector('summary').onclick=()=>{open[g.dataset.l]=!g.open})}
 function home(){$('#rev').hidden=true;$('#home').hidden=false;const nx=M.find(m=>!S.done[m[0]]),d=due().length,wr={};for(const[k,v]of Object.entries(S.wrong))if(v[0]){const a=k.split('.')[0];wr[a]=(wr[a]||0)+1}
  const wn=Object.values(wr).reduce((a,b)=>a+b,0);
- $('#home').innerHTML=`<div class="card">${nx?`<span class="tag">${nx[1]}・第 ${nx[0]} 天</span><h1 lang="ja">${esc(nx[3])}</h1><p class="sub" lang="ja">${nx[4].map(esc).join('、')}</p><a class="btn pri" style="width:100%;text-align:center" href="${url(nx[0])}">開始今天的課</a>`:'<h1>目前的課都完成了</h1><p class="sub">新的一課會在下次自動產生後出現。</p>'}</div>
+ $('#home').innerHTML=`<div class="card">${nx?`<span class="tag">${nx[1]}・第 ${nx[0]} 天</span><h1 lang="ja">${esc(nx[3])}</h1><p class="sub" lang="ja">${sum(nx)}</p><a class="btn pri" style="width:100%;text-align:center" href="${url(nx[0])}">開始今天的課</a>`:'<h1>目前的課都完成了</h1><p class="sub">新的一課會在下次自動產生後出現。</p>'}</div>
  <div class="card row"><span class="grow">單字複習：今天 <b>${d}</b> 個到期</span><button id="go" ${d?'':'disabled'}>開始複習</button></div>
  <h2>進度</h2><div class="card"><div class="sub">連續 ${streak()} 天，完成 ${Object.keys(S.done).length} 課</div>${Object.entries(SPAN).map(([l,n])=>{const c=M.filter(m=>m[1]===l&&S.done[m[0]]).length;return`<div class="lv"><b>${l}</b><div class="bar"><i style="width:${c/n*100}%"></i></div><span class="sub">${c} / ${n}</span></div>`}).join('')}</div>
  ${wn?`<h2>錯題本（${wn} 題）</h2><div class="card">${Object.entries(wr).map(([a,n])=>`<a class="les" href="${url(a)}?wrong=1"><span class="num">${a}</span><b>第 ${a} 天的錯題</b><span class="sub">${n} 題</span></a>`).join('')}</div>`:''}

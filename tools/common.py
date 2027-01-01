@@ -6,8 +6,12 @@ LEVELS = ["N4", "N3", "N2", "N1"]
 PER_LESSON = {"N4": 2, "N3": 1, "N2": 1, "N1": 1}     # 每課新文法數
 VOCAB = {"N4": 12, "N3": 15, "N2": 15, "N1": 15}      # 每課新單字數
 READ_LEN = {"N4": (150, 280), "N3": (230, 420), "N2": (350, 620), "N1": (500, 950)}
-QUIZ = {"讀音": 2, "漢字": 2, "語彙": 3, "文法": 3, "排序": 1, "讀解": 2, "聽解": 2}
-QUIZ_REVIEW = {"讀音": 4, "漢字": 4, "語彙": 5, "文法": 6, "排序": 2, "讀解": 2, "聽解": 2}
+PACK_VOCAB = 15                                        # 單字包的單字數
+# 題型順序就是網頁上的出題順序
+TYPES = ["讀音", "漢字", "語彙", "近義", "用法", "文法", "排序", "克漏字", "讀解", "情報檢索", "聽解", "即時應答"]
+QUIZ = {"讀音": 2, "漢字": 2, "語彙": 3, "近義": 1, "用法": 1, "文法": 3, "排序": 1, "讀解": 2, "聽解": 2, "即時應答": 1}
+QUIZ_REVIEW = {"讀音": 4, "漢字": 4, "語彙": 5, "文法": 6, "排序": 2, "克漏字": 3, "讀解": 2, "情報檢索": 2, "聽解": 2}
+QUIZ_PACK = {"讀音": 2, "漢字": 2, "語彙": 3, "近義": 2, "用法": 1}
 for s in (sys.stdout, sys.stderr):
     try: s.reconfigure(encoding="utf-8")   # Windows 主控台預設不是 UTF-8
     except Exception: pass
@@ -22,19 +26,33 @@ def syllabus():
     return out
 
 def plan():
-    """整份課程表。第 7、14、21… 天是複習日，其餘是新課。"""
-    syl, days, n = syllabus(), [], 0
+    """整份課程表。
+    N4：每 2 課插 1 個單字包，每 6 課（加 3 個單字包）之後一次總複習。
+    N3 以上：每級內第 7、14、21… 天是複習日。"""
+    syl, days = syllabus(), []
+    def add(lv, type, theme, grammar=()): days.append(dict(day=len(days) + 1, level=lv, type=type, grammar=list(grammar), theme=theme))
     for lv in LEVELS:
         g, k = syl[lv], PER_LESSON[lv]
         chunks = [g[i:i + k] for i in range(0, len(g), k)]
-        while chunks:
-            n += 1
-            theme = syl["themes"][(n - 1) % len(syl["themes"])]
-            if n % 7 == 0: days.append(dict(day=n, level=lv, type="review", grammar=[], theme="本週總複習"))
-            else: days.append(dict(day=n, level=lv, type="lesson", grammar=chunks.pop(0), theme=theme))
-        if lv == "N4":   # N4 結業總複習
-            n += 1
-            days.append(dict(day=n, level=lv, type="review", grammar=[], theme="N4 總複習"))
+        themes = syl.get("themes_" + lv) or syl["themes"]
+        lessons = 0
+        def lesson():
+            nonlocal lessons
+            add(lv, "lesson", themes[lessons % len(themes)], chunks.pop(0)); lessons += 1
+        if lv == "N4":
+            packs = iter(syl["packs_N4"])
+            while chunks:
+                for i in range(1, 7):
+                    if not chunks: break
+                    lesson()
+                    if i % 2 == 0: add(lv, "pack", next(packs))
+                add(lv, "review", "總複習" if chunks else "N4 總複習")
+        else:
+            n = 0
+            while chunks:
+                n += 1
+                if n % 7 == 0: add(lv, "review", "本週總複習")
+                else: lesson()
     return days
 
 def path(n): return LESSONS / f"day-{n:03d}.json"

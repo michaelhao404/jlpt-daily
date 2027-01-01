@@ -7,7 +7,7 @@ def name(k, text): return hashlib.sha1((VOICE[k] + "|" + text).encode()).hexdige
 def clips(L):
     """這一課所有要唸的句子：(聲音, 文字, 檔名)"""
     out = [("f", v.get("say", v["w"])) for v in L["vocab"]] + [("f", v["ex"]) for v in L["vocab"]]
-    out += [("f", e["ja"]) for g in L["grammar"] for e in g["examples"]] + [("f", t) for t in L["reading"]["text"]]
+    out += [("f", e["ja"]) for g in L["grammar"] for e in g["examples"]] + [("f", t) for t in L.get("reading", {}).get("text", [])]
     out += [("m" if a["s"] == "男" else "f", a["t"]) for q in L["quiz"] for a in q.get("audio") or []]
     return [(k, plain(t), name(k, plain(t))) for k, t in out]
 
