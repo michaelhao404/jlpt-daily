@@ -1,0 +1,33 @@
+<!DOCTYPE html><html lang="zh-Hant-TW"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-title" content="每日日文"><meta name="robots" content="noindex">
+<title>每日日文 N4→N1</title><style>/*CSS*/
+.lv{display:grid;grid-template-columns:2.4em 1fr auto;gap:10px;align-items:center;margin:8px 0}
+.les{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;text-decoration:none;color:inherit;border-top:1px solid var(--line);padding:12px 2px}.les b{font-weight:600}.les:first-child{border:0}
+.num{width:2.6em;text-align:center;color:var(--sub);font-variant-numeric:tabular-nums}
+.flash{text-align:center;padding:28px 16px}.flash .w{font-size:2.2rem;font-weight:700;line-height:1.5}
+input{font:inherit;width:100%;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+</style></head><body><header><div class="in"><b class="grow">每日日文 N4 → N1</b><button class="sm" id="furi">假名</button></div></header>
+<main id="home"></main><main id="rev" hidden></main>
+<script>/*JS*/
+const M=/*META*/null,W=/*WORDS*/null,SPAN=/*SPAN*/null;
+const url=d=>`day-${String(d).padStart(3,'0')}.html`;
+const due=()=>Object.keys(S.srs).filter(k=>S.srs[k][1]<=today()&&W[k.split('.')[0]]?.[k.split('.')[1]]);
+function streak(){const ds=new Set(Object.values(S.done).map(v=>Math.floor((v[2]-new Date().getTimezoneOffset()*6e4)/864e5)));let t=today(),n=0;if(!ds.has(t))t--;while(ds.has(t)){n++;t--}return n}
+let msg='';
+function home(){$('#rev').hidden=true;$('#home').hidden=false;const nx=M.find(m=>!S.done[m[0]]),d=due().length,wr={};for(const[k,v]of Object.entries(S.wrong))if(v[0]){const a=k.split('.')[0];wr[a]=(wr[a]||0)+1}
+ const wn=Object.values(wr).reduce((a,b)=>a+b,0);
+ $('#home').innerHTML=`<div class="card">${nx?`<span class="tag">${nx[1]}・第 ${nx[0]} 天</span><h1 lang="ja">${esc(nx[3])}</h1><p class="sub" lang="ja">${nx[4].map(esc).join('、')}</p><a class="btn pri" style="width:100%;text-align:center" href="${url(nx[0])}">開始今天的課</a>`:'<h1>目前的課都完成了</h1><p class="sub">新的一課會在下次自動產生後出現。</p>'}</div>
+ <div class="card row"><span class="grow">單字複習：今天 <b>${d}</b> 個到期</span><button id="go" ${d?'':'disabled'}>開始複習</button></div>
+ <h2>進度</h2><div class="card"><div class="sub">連續 ${streak()} 天，完成 ${Object.keys(S.done).length} 課</div>${Object.entries(SPAN).map(([l,n])=>{const c=M.filter(m=>m[1]===l&&S.done[m[0]]).length;return`<div class="lv"><b>${l}</b><div class="bar"><i style="width:${c/n*100}%"></i></div><span class="sub">${c} / ${n}</span></div>`}).join('')}</div>
+ ${wn?`<h2>錯題本（${wn} 題）</h2><div class="card">${Object.entries(wr).map(([a,n])=>`<a class="les" href="${url(a)}?wrong=1"><span class="num">${a}</span><b>第 ${a} 天的錯題</b><span class="sub">${n} 題</span></a>`).join('')}</div>`:''}
+ <h2>所有課程</h2><div class="card">${[...M].reverse().map(m=>`<a class="les" href="${url(m[0])}"><span class="num">${m[0]}</span><span><b lang="ja">${esc(m[3])}</b><br><span class="sub" lang="ja">${m[1]}　${m[4].map(esc).join('、')}</span></span><span class="sub">${S.done[m[0]]?S.done[m[0]][0]+'/'+S.done[m[0]][1]:'未完成'}</span></a>`).join('')}</div>
+ <details class="card"><summary>跨裝置同步（選用）</summary><p class="sub">到 GitHub 建立只勾選 gist 權限的 token，在手機與電腦各貼一次，進度就會自動同步。token 只存在這個瀏覽器裡。</p><input id="tk" type="password" autocomplete="off" aria-label="GitHub token" placeholder="${store.get('jlpt-token','')?'已設定':'貼上 token'}"><div class="row" style="margin-top:10px"><button id="ts">儲存並同步</button><button id="tx">移除</button><span class="sub" id="tm">${msg}</span></div></details>`;
+ $('#go').onclick=review;
+ $('#ts').onclick=async()=>{const t=$('#tk').value.trim();if(t)store.set('jlpt-token',t);$('#tm').textContent='同步中…';try{msg=await sync()?'同步完成':'請先貼上 token'}catch(e){msg='同步失敗（'+e.message+'），請檢查 token'}home();$('details.card').open=true};
+ $('#tx').onclick=()=>{store.set('jlpt-token','');store.set('jlpt-gist','');msg='已移除';home();$('details.card').open=true}}
+function review(){const q=due();let i=0;$('#home').hidden=true;const R=$('#rev');R.hidden=false;scrollTo(0,0);
+ (function show(){if(i>=q.length){home();return}const k=q[i],[a,b]=k.split('.'),w=W[a][b];
+ R.innerHTML=`<div class="row"><button class="sm" id="bk">← 結束</button><span class="sub">${i+1} / ${q.length}</span></div><div class="card flash"><div class="w" lang="ja">${esc(w[0])}</div>${sayBtn(w[0],w[5])}<div id="an" hidden><p lang="ja">${esc(w[1])}</p><b>${esc(w[2])}</b><p class="ja" lang="ja">${rb(w[3])}</p>${sayBtn(w[3],w[6])}<p class="sub">${esc(w[4])}</p></div></div><button class="pri" id="sh" style="width:100%">顯示答案</button><div class="row" id="gr" hidden><button class="grow" data-g="0">忘記了</button><button class="grow pri" data-g="1">記得</button></div>`;
+ $('#bk').onclick=home;$('#sh').onclick=()=>{$('#an').hidden=$('#gr').hidden=false;$('#sh').hidden=true};
+ $$('[data-g]').forEach(x=>x.onclick=()=>{const c=S.srs[k],bx=+x.dataset.g?Math.min(c[0]+1,GAP.length-1):0;S.srs[k]=[bx,today()+GAP[bx],Date.now()];save();i++;show()})})()}
+home();sync().then(r=>{if(r&&$('#rev').hidden){msg='已同步';home()}}).catch(()=>{});
+</script></body></html>

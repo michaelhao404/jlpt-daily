@@ -1,0 +1,18 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(python tools/next.py *)",
+      "Bash(python tools/next.py)",
+      "Bash(python tools/publish.py *)",
+      "Bash(python tools/publish.py)",
+      "PowerShell(python tools/next.py *)",
+      "PowerShell(python tools/next.py)",
+      "PowerShell(python tools/publish.py *)",
+      "PowerShell(python tools/publish.py)",
+      "Edit(/lessons/**)"
+    ],
+    "deny": [
+      "Edit(/docs/**)"
+    ]
+  }
+}
