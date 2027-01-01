@@ -26,6 +26,7 @@ mark{background:none;color:var(--shu);font-weight:700}mark rt{font-weight:400}
 
 .lv{display:grid;grid-template-columns:2.4em 1fr auto;gap:10px;align-items:center;margin:8px 0}
 .les{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;text-decoration:none;color:inherit;border-top:1px solid var(--line);padding:12px 2px}.les b{font-weight:600}.les:first-child{border:0}
+.grp summary{padding:12px 2px;cursor:pointer}#list{margin-top:8px}
 .num{width:2.6em;text-align:center;color:var(--sub);font-variant-numeric:tabular-nums}
 .flash{text-align:center;padding:28px 16px}.flash .w{font-size:2.2rem;font-weight:700;line-height:1.5}
 input{font:inherit;width:100%;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
@@ -77,15 +78,24 @@ const M=[[1,"N4","lesson","今年の目標",["可能形（〜える・〜られ�
 const url=d=>`day-${String(d).padStart(3,'0')}.html`;
 const due=()=>Object.keys(S.srs).filter(k=>S.srs[k][1]<=today()&&W[k.split('.')[0]]?.[k.split('.')[1]]);
 function streak(){const ds=new Set(Object.values(S.done).map(v=>Math.floor((v[2]-new Date().getTimezoneOffset()*6e4)/864e5)));let t=today(),n=0;if(!ds.has(t))t--;while(ds.has(t)){n++;t--}return n}
-let msg='';
+let msg='',find='';const open={};
+const row=m=>`<a class="les" href="${url(m[0])}"><span class="num">${m[0]}</span><span><b lang="ja">${esc(m[3])}</b><br><span class="sub" lang="ja">${m[1]}　${m[4].map(esc).join('、')}</span></span><span class="sub">${S.done[m[0]]?S.done[m[0]][0]+'/'+S.done[m[0]][1]:'未完成'}</span></a>`;
+const norm=s=>s.normalize('NFKC').toLowerCase().replace(/~/g,'〜').trim();
+// 純數字（或「第 5 天」）找那一天，其他文字找標題與文法
+function list(){const box=$('#list'),k=norm(find),day=k.match(/^第?\s*(\d+)\s*天?$/),all=[...M].reverse();
+ if(k){const hit=all.filter(m=>day?m[0]===+day[1]:norm(m[3]+' '+m[4].join(' ')).includes(k));box.innerHTML=hit.length?hit.map(row).join(''):'<p class="sub">找不到符合的課程</p>';return}
+ const cur=(M.find(m=>!S.done[m[0]])||all[0])?.[1];
+ box.innerHTML=Object.keys(SPAN).map(l=>{const ms=all.filter(m=>m[1]===l);return ms.length?`<details class="grp" data-l="${l}" ${open[l]??l===cur?'open':''}><summary><b>${l}</b> <span class="sub">${ms.length} 課</span></summary>${ms.map(row).join('')}</details>`:''}).join('');
+ $$('.grp').forEach(g=>g.querySelector('summary').onclick=()=>{open[g.dataset.l]=!g.open})}
 function home(){$('#rev').hidden=true;$('#home').hidden=false;const nx=M.find(m=>!S.done[m[0]]),d=due().length,wr={};for(const[k,v]of Object.entries(S.wrong))if(v[0]){const a=k.split('.')[0];wr[a]=(wr[a]||0)+1}
  const wn=Object.values(wr).reduce((a,b)=>a+b,0);
  $('#home').innerHTML=`<div class="card">${nx?`<span class="tag">${nx[1]}・第 ${nx[0]} 天</span><h1 lang="ja">${esc(nx[3])}</h1><p class="sub" lang="ja">${nx[4].map(esc).join('、')}</p><a class="btn pri" style="width:100%;text-align:center" href="${url(nx[0])}">開始今天的課</a>`:'<h1>目前的課都完成了</h1><p class="sub">新的一課會在下次自動產生後出現。</p>'}</div>
  <div class="card row"><span class="grow">單字複習：今天 <b>${d}</b> 個到期</span><button id="go" ${d?'':'disabled'}>開始複習</button></div>
  <h2>進度</h2><div class="card"><div class="sub">連續 ${streak()} 天，完成 ${Object.keys(S.done).length} 課</div>${Object.entries(SPAN).map(([l,n])=>{const c=M.filter(m=>m[1]===l&&S.done[m[0]]).length;return`<div class="lv"><b>${l}</b><div class="bar"><i style="width:${c/n*100}%"></i></div><span class="sub">${c} / ${n}</span></div>`}).join('')}</div>
  ${wn?`<h2>錯題本（${wn} 題）</h2><div class="card">${Object.entries(wr).map(([a,n])=>`<a class="les" href="${url(a)}?wrong=1"><span class="num">${a}</span><b>第 ${a} 天的錯題</b><span class="sub">${n} 題</span></a>`).join('')}</div>`:''}
- <h2>所有課程</h2><div class="card">${[...M].reverse().map(m=>`<a class="les" href="${url(m[0])}"><span class="num">${m[0]}</span><span><b lang="ja">${esc(m[3])}</b><br><span class="sub" lang="ja">${m[1]}　${m[4].map(esc).join('、')}</span></span><span class="sub">${S.done[m[0]]?S.done[m[0]][0]+'/'+S.done[m[0]][1]:'未完成'}</span></a>`).join('')}</div>
+ <h2>所有課程</h2><div class="card"><input id="find" type="search" autocomplete="off" aria-label="搜尋課程" placeholder="搜尋天數、標題或文法" value="${esc(find).replace(/"/g,'&quot;')}"><div id="list"></div></div>
  <details class="card"><summary>跨裝置同步（選用）</summary><p class="sub">到 GitHub 建立只勾選 gist 權限的 token，在手機與電腦各貼一次，進度就會自動同步。token 只存在這個瀏覽器裡。</p><input id="tk" type="password" autocomplete="off" aria-label="GitHub token" placeholder="${store.get('jlpt-token','')?'已設定':'貼上 token'}"><div class="row" style="margin-top:10px"><button id="ts">儲存並同步</button><button id="tx">移除</button><span class="sub" id="tm">${msg}</span></div></details>`;
+ list();$('#find').oninput=e=>{find=e.target.value;list()};
  $('#go').onclick=review;
  $('#ts').onclick=async()=>{const t=$('#tk').value.trim();if(t)store.set('jlpt-token',t);$('#tm').textContent='同步中…';try{msg=await sync()?'同步完成':'請先貼上 token'}catch(e){msg='同步失敗（'+e.message+'），請檢查 token'}home();$('details.card').open=true};
  $('#tx').onclick=()=>{store.set('jlpt-token','');store.set('jlpt-gist','');msg='已移除';home();$('details.card').open=true}}
